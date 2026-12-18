@@ -50,9 +50,32 @@ class Brain:
             json={"model": self.model, "messages": messages, "temperature": 0.2},
             timeout=120,
         )
-        r.raise_for_status()
+        if not r.ok:
+            raise RuntimeError(f"API {r.status_code}: {r.text[:400]}")
         text = r.json()["choices"][0]["message"]["content"]
-        text = text.strip().removeprefix("```json").removeprefix("```").removesuffix("```")
-        plan = json.loads(text)
-        self.history.append({"role": "assistant", "content": text})
+        if isinstance(text, list):
+            text = "".join(part.get("text", "") if isinstance(part, dict) else str(part)
+                           for part in text)
+        raw = str(text).strip()
+        start, end = raw.find("{"), raw.rfind("}")
+        if start < 0 or end <= start:
+            return {"thought": raw[:500], "actions": [], "done": True}
+        try:
+            plan = json.loads(raw[start:end + 1])
+        except json.JSONDecodeError:
+            return {"thought": raw[:500], "actions": [], "done": True}
+        if not isinstance(plan, dict):
+            plan = {"thought": str(plan)[:500], "actions": [], "done": True}
+        actions = plan.get("actions", [])
+        if isinstance(actions, str):
+            try:
+                actions = json.loads(actions)
+            except json.JSONDecodeError:
+                actions = []
+        if isinstance(actions, dict):
+            actions = [actions]
+        plan["actions"] = [a for a in actions if isinstance(a, dict) and a.get("action")]
+        plan.setdefault("thought", "")
+        plan.setdefault("done", not plan["actions"])
+        self.history.append({"role": "assistant", "content": raw})
         return plan

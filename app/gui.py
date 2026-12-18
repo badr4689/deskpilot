@@ -45,7 +45,18 @@ class App(tk.Tk):
         settings = ttk.LabelFrame(self, text="AI model (your own API key, stays on this PC)", padding=10)
         settings.pack(fill="x", padx=10)
         self.base_url = self._field(settings, "Base URL", cfg.get("base_url", "https://openrouter.ai/api/v1"))
-        self.model = self._field(settings, "Model", cfg.get("model", ""))
+        row = ttk.Frame(settings)
+        row.pack(fill="x", pady=2)
+        ttk.Label(row, text="Model", width=12).pack(side="left")
+        self.model = ttk.Combobox(row, values=[
+            "openrouter/free",
+            "google/gemma-4-31b-it:free",
+            "google/gemma-4-26b-a4b-it:free",
+            "nvidia/nemotron-3.5-super-vl:free",
+            "openai/gpt-4o-mini",
+        ])
+        self.model.set(cfg.get("model") or "openrouter/free")
+        self.model.pack(fill="x", expand=True)
         self.api_key = self._field(settings, "API key", cfg.get("api_key", ""), show="•")
 
         self.log = tk.Text(self, height=18, font=("Consolas", 10))
