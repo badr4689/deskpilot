@@ -1,0 +1,6 @@
+__pycache__/
+*.jpg
+dist/
+build/
+*.spec
+.skydive-dyalna.json
