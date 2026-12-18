@@ -1,4 +1,4 @@
-"""Skydive Dyalna GUI — type a task in Darija/English/French, watch it work.
+"""OpenDesk Agent GUI — type a task in Darija/English/French, watch it work.
 
 Safety defaults: dry-run ON (plan only, no clicks), approval per batch ON.
 The API key is stored only in a local config file on the user's PC.
@@ -12,14 +12,14 @@ from tkinter import messagebox, ttk
 import core
 from brain import Brain
 
-CONFIG = Path.home() / ".skydive-dyalna.json"
+CONFIG = Path.home() / ".opendesk-agent.json"
 SHOT = Path(__file__).parent / "screen.jpg"
 
 
 class App(tk.Tk):
     def __init__(self):
         super().__init__()
-        self.title("Skydive Dyalna")
+        self.title("OpenDesk Agent")
         self.geometry("900x640")
         self.stop_flag = threading.Event()
         cfg = {}
@@ -69,7 +69,7 @@ class App(tk.Tk):
                "api_key": self.api_key.get()}
         CONFIG.write_text(json.dumps(cfg), encoding="utf-8")
         if not cfg["api_key"] or not cfg["model"]:
-            messagebox.showwarning("Skydive Dyalna", "Set model + API key first.")
+            messagebox.showwarning("OpenDesk Agent", "Set model + API key first.")
             return
         self.stop_flag.clear()
         self.start_btn.config(state="disabled")

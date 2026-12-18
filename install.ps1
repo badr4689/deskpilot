@@ -1,4 +1,4 @@
-# Skydive Dyalna installer (Windows)
+# OpenDesk Agent installer (Windows)
 $ErrorActionPreference = 'Stop'
 python --version
 pip install -r requirements.txt

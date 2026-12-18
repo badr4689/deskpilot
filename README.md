@@ -1,8 +1,8 @@
-# Skydive Dyalna 🪂
+# OpenDesk Agent 🪂
 
 **Your PC, driven by AI — in Darija, English or French.**
 Type a task like *"dkhol l Instagram w sifet message l sahbi"* or
-*"open Excel and sum column B"*, and Skydive Dyalna looks at your
+*"open Excel and sum column B"*, and OpenDesk Agent looks at your
 screen, plans, clicks and types for you — with you approving every step.
 
 Born in Morocco 🇲🇦 as a home-made alternative to closed desktop agents:
@@ -19,8 +19,8 @@ open source, bring your own model, your API key never leaves your PC.
 
 ## Quick start (Windows)
 ```powershell
-git clone https://github.com/<you>/skydive-dyalna.git
-cd skydive-dyalna
+git clone https://github.com/badr4689/opendesk-agent.git
+cd opendesk-agent
 .\install.ps1
 python app\gui.py
 ```
