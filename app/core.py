@@ -1,4 +1,4 @@
-"""OpenDesk Agent core: screenshot + mouse/keyboard actions on Windows.
+"""DeskPilot core: screenshot + mouse/keyboard actions on Windows.
 
 Design rules learned the hard way:
 - Focus the target window and VERIFY it is foreground before typing.

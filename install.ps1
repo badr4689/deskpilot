@@ -1,4 +1,4 @@
-# OpenDesk Agent installer (Windows)
+# DeskPilot installer (Windows)
 $ErrorActionPreference = 'Stop'
 python --version
 pip install -r requirements.txt

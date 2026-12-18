@@ -3,4 +3,4 @@ __pycache__/
 dist/
 build/
 *.spec
-.opendesk-agent.json
+.deskpilot.json
