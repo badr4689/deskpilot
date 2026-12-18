@@ -5,6 +5,7 @@ servers...). The user brings their own API key; it stays on their PC.
 """
 import base64
 import json
+import re
 
 import requests
 
@@ -14,8 +15,11 @@ object, no markdown:
 Actions: click{x,y} double_click{x,y} right_click{x,y} move{x,y}
 type{text} key{keys like "ctrl+t" or "ENTER"} scroll{x,y,delta}
 wait{ms} open{target} focus{app} screenshot{}
+Example reply:
+{"thought":"open notepad","actions":[{"action":"open","target":"notepad.exe"},{"action":"wait","ms":1500},{"action":"focus","app":"notepad"},{"action":"type","text":"Salam"}],"done":false}
 Rules:
-- Coordinates are pixels in the screenshot you were given.
+- Coordinates are pixels in the screenshot you were given, never 0-1 fractions.
+- Every action is an object with an "action" field, exactly like the example.
 - focus the target app before typing; open apps with "open" then "focus".
 - Small batches (max 5 actions), then you get a fresh screenshot.
 - Never type passwords or verification codes. If a login is needed,
@@ -75,6 +79,19 @@ class Brain:
         if isinstance(actions, dict):
             actions = [actions]
         plan["actions"] = [a for a in actions if isinstance(a, dict) and a.get("action")]
+        if not plan["actions"]:
+            for name, x, y in re.findall(
+                    r"(click|double_click|right_click|move|scroll)\s*\{\s*x\s*=\s*([0-9.]+)\s*,\s*y\s*=\s*([0-9.]+)",
+                    raw):
+                plan["actions"].append({"action": name, "x": float(x), "y": float(y)})
+            for name, val in re.findall(
+                    r'(type|open|focus|key)\s*\{\s*(?:text|target|app|keys)\s*=\s*"([^"]*)"', raw):
+                field = {"type": "text", "open": "target", "focus": "app", "key": "keys"}[name]
+                plan["actions"].append({"action": name, field: val})
+        for a in plan["actions"]:
+            for axis, size in (("x", width), ("y", height)):
+                if isinstance(a.get(axis), (int, float)) and 0 < a[axis] <= 1:
+                    a[axis] = round(a[axis] * size)
         plan.setdefault("thought", "")
         plan.setdefault("done", not plan["actions"])
         self.history.append({"role": "assistant", "content": raw})
